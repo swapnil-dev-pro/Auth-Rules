@@ -12,8 +12,10 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { getAuth, createUserWithEmailAndPassword } from "firebase/auth";
 
 const Singup = () => {
+  const auth = getAuth();
   // Data
   const [userInfo, SetUserinfo] = useState({
     email: "",
@@ -35,12 +37,25 @@ const Singup = () => {
   }; 
 
   // Data After Clicked
-  const handleSingup = (e) => {
-    e.preventDefault();
-   if (!userInfo.email || !userInfo.password){
-   toast.success('creditial is messing');
-   }
-  };
+ const handleSingup = (e) => {
+  e.preventDefault();
+
+  if (!userInfo.email || !userInfo.password) {
+    toast.error('Credentials are missing');
+  } else {
+    createUserWithEmailAndPassword(auth, userInfo.email, userInfo.password)
+      .then((userCredential) => {
+        const user = userCredential.user;
+        // console.log(user);
+        toast.success('Signup successful!');
+      })
+      .catch((error) => {
+        const errorMessage = error.message;
+        // console.log(errorMessage);
+        toast.error(errorMessage);
+      });
+  }
+};
 
   return (
     <>
